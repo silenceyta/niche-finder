@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Niche Finder</title>
+<meta name="claude:search" content="Поиск ниш YouTube: свежие выстрелившие шортсы и длинные ролики за 24, 48, 72 часа и неделю, список каналов с аутлаером и оценкой. Тёмный экран для телефона, карточки с обложками, фильтры по животным. Niche finder, outlier tracker.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!--PWA--><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><!--/PWA-->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --font:"SF Pro Display",-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
+  --text:#fff;--muted:rgba(255,255,255,.74);--faint:rgba(255,255,255,.38);--line:rgba(255,255,255,.12);
+  --glass:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035));
+  --r-xl:28px;--r-l:22px;--r-m:16px;
+  --hot:linear-gradient(90deg,#e5383b 0%,#ff7a6e 55%,#fff 100%);
+  --cool:linear-gradient(90deg,#2f7bff 0%,#8ab6ff 55%,#fff 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;color:var(--text)}
+body{font-family:var(--font);font-size:15px;line-height:1.4;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;min-height:100vh}
+.bg{position:fixed;inset:0;z-index:-1;
+  background:radial-gradient(900px 600px at 50% -10%,rgba(255,255,255,.07),transparent 60%),
+             linear-gradient(180deg,#000 0%,#0e0e10 45%,#1a1a1d 100%)}
+.app{max-width:1240px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 18px 56px}
+
+
+/* панель */
+.panel{position:sticky;top:12px;z-index:5;display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:var(--r-xl);
+  background:rgba(20,20,22,.7);border:1px solid var(--line);
+  -webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 20px 60px rgba(0,0,0,.45)}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;min-width:0}
+.row>*{min-width:0}
+.dot{width:40px;height:40px;border-radius:50%;flex:none;background:#fff;display:grid;place-items:center}
+.dot i{width:14px;height:14px;border-radius:50%;background:linear-gradient(0deg,#e5383b,#ff7a6e 50%,#fff)}
+.seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);
+  max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{height:34px;padding:0 14px;border-radius:999px;border:0;background:none;color:var(--muted);
+  font:600 13px var(--font);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.seg button:hover{color:#fff}
+.seg button.on{background:#fff;color:#000}
+.seg button sup{font-size:11px;opacity:.55;margin-left:5px;vertical-align:0}
+.seg.big button{height:42px;padding:0 20px;font-size:15px;font-weight:700}
+.seg.ok button.on[data-v="1"]{background:linear-gradient(90deg,#e5383b,#ff7a6e);color:#fff}
+.grp{display:flex;align-items:center;gap:8px;min-width:0}
+.grp>label{font:600 11px var(--font);letter-spacing:.05em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.search{flex:1 1 180px;min-width:140px;height:40px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.06);color:#fff;font:500 15px var(--font);padding:0 16px;outline:none}
+.search::placeholder{color:var(--faint)}
+.search:focus{border-color:rgba(255,255,255,.35)}
+.count{margin-left:auto;color:#fff;font:700 14px var(--font);white-space:nowrap}
+.count span{color:var(--faint);font-weight:600}
+.legend{font-size:12px;color:var(--faint);line-height:1.5}
+.legend b{color:var(--muted);font-weight:600}
+
+/* карточки */
+.grid{display:grid;gap:14px;margin-top:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.grid.long{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}
+.ch{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:var(--r-l);
+  background:var(--glass);border:1px solid var(--line);min-width:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 14px 40px rgba(0,0,0,.3);transition:border-color .15s ease}
+.ch:hover{border-color:rgba(255,255,255,.26)}
+.top{display:flex;gap:12px;align-items:center;min-width:0;text-decoration:none;color:inherit;border-radius:14px}
+.top:hover .nm b{text-decoration:underline;text-underline-offset:3px}
+.av{width:50px;height:50px;border-radius:50%;flex:none;overflow:hidden;background:#222;display:grid;place-items:center;
+  font-weight:700;font-size:19px;color:var(--muted);box-shadow:0 0 0 1px rgba(255,255,255,.14),0 10px 28px rgba(0,0,0,.45)}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.nm{min-width:0;flex:1}
+.nm b{display:block;font-size:16px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm span{display:block;font-size:13px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go{flex:none;font-size:12px;font-weight:600;color:var(--muted);padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);white-space:nowrap}
+.top:hover .go{background:#fff;color:#000}
+.tags{position:absolute;top:-7px;left:12px;display:flex;gap:5px}
+.tag{font:700 11px var(--font);padding:3px 8px;border-radius:999px;background:#fff;color:#000;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.tag.ok{background:linear-gradient(90deg,#e5383b,#ff7a6e);color:#fff}
+
+.vids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.v{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;min-width:0}
+.v .th{position:relative;border-radius:10px;overflow:hidden;background:#1b1b1e;aspect-ratio:9/16}
+.long .v .th{aspect-ratio:16/9}
+.v img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
+.v:hover img{transform:scale(1.04)}
+.v .vw{position:absolute;left:6px;bottom:6px;font:700 11.5px var(--font);padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.72)}
+.v p{font-size:12px;line-height:1.3;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v.ph .th{border:1px dashed rgba(255,255,255,.12)}
+
+.m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.k{padding:10px 11px;border-radius:var(--r-m);background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);min-width:0}
+.k small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.k strong{display:block;font-size:21px;line-height:1.1;font-weight:800;letter-spacing:-.03em;margin:3px 0 6px;white-space:nowrap}
+.k .tr{height:4px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.k .tr i{display:block;height:100%;border-radius:99px}
+.k.o .tr i{background:var(--hot)}
+.k.t .tr i{background:var(--cool)}
+.k.a strong{font-size:17px;margin-top:6px}
+.ft{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--faint)}
+.ft em{font-style:normal;color:var(--muted);font-weight:600}
+.empty{grid-column:1/-1;text-align:center;color:var(--faint);padding:60px 0}
+.more{display:block;margin:22px auto 0;height:44px;padding:0 26px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font:600 14px var(--font);cursor:pointer}
+.more:hover{background:#fff;color:#000}
+
+@media (max-width:640px){
+  .panel{border-radius:22px;padding:12px}
+  .count{margin-left:0}
+  .seg.big button{padding:0 16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* тренды */
+[hidden]{display:none!important}
+.grid.tr{grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr))}
+.grid.tr.long{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.t{position:relative;display:flex;flex-direction:column;gap:9px;padding:10px;border-radius:var(--r-l);background:var(--glass);border:1px solid var(--line);min-width:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 14px 40px rgba(0,0,0,.3)}
+.t:hover{border-color:rgba(255,255,255,.26)}
+.t .th{position:relative;display:block;color:#fff;text-decoration:none;border-radius:14px;overflow:hidden;background:#1b1b1e;aspect-ratio:9/16}
+.tr.long .t .th{aspect-ratio:16/9}
+.t .th img{width:100%;height:100%;object-fit:cover;display:block}
+.t .x{position:absolute;left:8px;top:8px;font:800 14px var(--font);padding:4px 9px;border-radius:999px;background:linear-gradient(90deg,#e5383b,#ff7a6e)}
+.t .x.lo{background:rgba(0,0,0,.72)}
+.t .ho{position:absolute;right:8px;top:8px;font:700 11.5px var(--font);padding:4px 8px;border-radius:999px;background:rgba(0,0,0,.72)}
+.t .vw{position:absolute;left:8px;bottom:8px;font:800 17px var(--font);padding:3px 9px;border-radius:9px;background:rgba(0,0,0,.72)}
+.t h3{font-size:13.5px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:3.9em}
+.t .who{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--muted);font-size:12.5px;min-width:0}
+.t .who img{width:22px;height:22px;border-radius:50%}
+.t .who b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t .who:hover b{text-decoration:underline}
+.t .nums{font-size:12px;color:var(--faint);line-height:1.45}
+.t .nums em{font-style:normal;color:var(--muted);font-weight:600}
+.wave{font-size:12px;line-height:1.4;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.055);color:var(--muted)}
+.wave a{color:#fff}
+.ani{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ani button{text-align:left;padding:9px 13px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);font:500 12px var(--font);cursor:pointer}
+.ani button b{display:block;color:#fff;font-size:14px;font-weight:700}
+.ani button:hover{border-color:rgba(255,255,255,.35)}
+.ani button.on{background:#fff;color:#444}.ani button.on b{color:#000}
+.btn{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font:600 13px var(--font);cursor:pointer;white-space:nowrap}
+.btn:hover{background:#fff;color:#000}.btn:disabled{opacity:.5;cursor:default;background:rgba(255,255,255,.08);color:#fff}
+.upd{font-size:12.5px;color:var(--faint);white-space:nowrap}
+.act{display:flex;gap:6px}
+.act button{border:0;background:none;color:var(--faint);font:600 12px var(--font);cursor:pointer;padding:2px 4px}
+.act button:hover{color:#fff}
+
+/* телефон */
+.k.t{display:block;gap:0;padding:10px 11px;border-radius:var(--r-m);background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.07);box-shadow:none}
+button,a{-webkit-tap-highlight-color:transparent}
+.app{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.panel{position:static}
+.head{display:flex;align-items:center;gap:10px}.head .count{margin-left:auto}
+.search{font-size:16px;height:44px;flex:1 1 100%}
+.seg button{height:40px}.seg.big button{height:44px}
+.grp{width:100%}.grp>label{display:none}.grp .seg{flex:1}
+.act button{min-height:44px;padding:0 8px;font-size:13px}
+.ft{align-items:center}
+.ani{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-18px;padding-inline:18px}
+.ani::-webkit-scrollbar{display:none}.ani button{flex:none}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;background:rgba(30,30,33,.82);
+  -webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.tabs button{padding:0 30px!important}
+details.legend summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.old{color:#ff7a6e}
+.th.no::after{content:attr(data-t);position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:34px 10px;font:600 13px/1.3 var(--font);color:var(--faint);overflow:hidden}
+.v .th.no::after{font-size:0}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (min-width:800px){.grp{width:auto}.search{flex:1 1 200px}}
+@media (max-width:640px){
+  .app{padding-inline:12px}.ani{margin-inline:-12px;padding-inline:12px}
+  .grid.tr{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid.tr.long{grid-template-columns:minmax(0,1fr)}
+  .t{padding:8px;border-radius:18px}.t h3{min-height:0;font-size:13px}
+  .t .x{left:6px;top:6px;font-size:13px;padding:3px 8px}.t .ho{right:6px;top:6px;padding:4px 7px}.t .vw{left:6px;bottom:6px;font-size:15px}
+}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="app">
+  <div class="panel">
+    <div class="head"><div class="seg big" id="fmt">
+        <button data-v="shorts" class="on">Shorts</button>
+        <button data-v="long">Long</button>
+      </div><span class="count" id="cnt"></span></div>
+    <div class="seg big ok" id="ok">
+        <button data-v="1" class="on">✓ Точно моя ниша<sup id="nOk"></sup></button>
+        <button data-v="0">Все<sup id="nAll"></sup></button>
+      </div>
+    <div class="row" id="rowTr"><div class="grp"><div class="seg" id="hrs">
+          <button data-v="24">24 ч</button><button data-v="48" class="on">48 ч</button><button data-v="72">72 ч</button><button data-v="168">7 дней</button>
+        </div></div><div class="grp"><div class="seg" id="tsort">
+          <button data-v="pw" class="on">Топ</button><button data-v="x">Аутлаер</button><button data-v="vph">В час</button><button data-v="v">Просмотры</button><button data-v="p">Свежие</button>
+        </div></div><div class="grp"><div class="seg" id="topic">
+          <button data-v="" class="on">Любая</button><button data-v="an">Животные</button><button data-v="baby">Детёныши и мамы</button><button data-v="like">Повторяют другие</button>
+        </div></div></div>
+    <div class="row" id="rowCh" hidden><div class="grp"><div class="seg" id="sort">
+          <button data-v="score" class="on">Топ</button>
+          <button data-v="ox">Аутлаер</button>
+          <button data-v="vpd">Просм. в день</button>
+          <button data-v="v">Просмотры</button>
+          <button data-v="w7">За 7 дней</button>
+          <button data-v="age">Самые новые</button>
+        </div></div><div class="grp"><div class="seg" id="age">
+          <button data-v="30">30 дн</button>
+          <button data-v="60">60 дн</button>
+          <button data-v="90">90 дн</button>
+          <button data-v="0" class="on">Любой</button>
+        </div></div>
+      <button class="btn" id="teo">Метод Тео: до 30 дней и от 10M за неделю</button><button class="btn" id="back" hidden></button></div>
+    <div class="row"><input class="search" id="q" type="search" placeholder="Поиск по каналу или ролику" autocomplete="off"><span class="upd" id="upd">Загружаю…</span></div>
+    <details class="legend" id="leg"><summary>Что значат цифры</summary>
+      <div id="legCh" hidden><b>Аутлаер ×N</b>: средний ролик набирает в N раз больше просмотров, чем у канала подписчиков. <b>Топ 0–100</b>: общая оценка роста, аутлаера и просмотров. ★ твои каналы-примеры. Отметки «Моя ниша» и «Скрыть» хранятся на этом телефоне.</div>
+      <div id="legTr"><b>×N</b>: во сколько раз ролик выше обычного для этого канала. Если роликов мало для сравнения, показано отношение к подписчикам. <b>В час</b>: скорость сейчас, если есть два замера, иначе средняя с выхода.</div>
+    </details>
+  </div>
+  <div class="ani" id="ani"></div>
+  <div class="grid" id="grid"></div>
+  <button class="more" id="more" hidden>Показать ещё</button>
+</div>
+<div class="seg big tabs" id="view">
+        
+        <button data-v="tr" class="on">Тренды</button><button data-v="ch">Каналы</button>
+      </div>
+
+<script>
+let ALL = {shorts:[],long:[]}, V = [], META = {};
+const fmt = n => n>=1e9 ? (n/1e9).toFixed(1).replace(/\.0$/,'')+'B'
+              : n>=1e6 ? (n/1e6).toFixed(1).replace(/\.0$/,'')+'M'
+              : n>=1e3 ? Math.round(n/1e3)+'K' : String(n);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const maxOx = {};
+const PAGE = 30;
+const st = {fmt:'shorts', view:'tr', ok:1, sort:'score', age:0, q:'', lim:PAGE, teo:0, hrs:48, tsort:'pw', topic:'', animal:''};
+const $ = id => document.getElementById(id);
+// В артефакте чужие картинки закрыты, поэтому они лежат рядом в thumbs-*.json. На хосте грузятся с YouTube.
+let PACK = null;
+const T = {};
+const box = (id,long,title) => PACK
+  ? (T[id] ? {c:'th',i:`<img src="${T[id]}" alt="">`} : {c:'th no',i:''})
+  : {c:'th',i:`<img src="https://i.ytimg.com/vi/${encodeURIComponent(id)}/${long?'hq720':'oar2'}.jpg" data-id="${esc(id)}" alt="" loading="lazy" referrerpolicy="no-referrer">`};
+const ava = (id,url) => PACK ? T[id] : url;
+addEventListener('error',e=>{ const i=e.target; if(i.tagName!=='IMG') return;
+  if(i.dataset.id){ i.src='https://i.ytimg.com/vi/'+i.dataset.id+'/hqdefault.jpg'; delete i.dataset.id; } else i.remove(); },true);
+
+function seg(id,key,num){
+  document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); st[key] = num ? +b.dataset.v : b.dataset.v; st.lim=PAGE; keep(); render(); if(id==='view') scrollTo(0,0);
+  });
+}
+seg('fmt','fmt'); seg('ok','ok',1); seg('sort','sort'); seg('age','age',1); seg('view','view'); seg('hrs','hrs',1); seg('tsort','tsort'); seg('topic','topic');
+$('q').oninput = e => { st.q = e.target.value.trim().toLowerCase(); st.lim=PAGE; render(); };
+$('more').onclick = () => { st.lim += PAGE; render(); };
+
+function vid(x,long){
+  const [id,title,views] = x;
+  const url = long ? 'https://www.youtube.com/watch?v='+id : 'https://www.youtube.com/shorts/'+id;
+  const b = box(id,long,title);
+  return `<a class="v" href="${url}" target="_blank" rel="noopener noreferrer" title="${esc(title)}">
+    <div class="${b.c}" data-t="${esc(title)}">${b.i}<span class="vw">${typeof views==='number'?fmt(views):esc(views)}</span></div>
+    ${title?`<p>${esc(title)}</p>`:''}
+  </a>`;
+}
+
+function card(c){
+  const long = st.fmt==='long', av = ava(c.id,c.a);
+  const base = 'https://www.youtube.com/' + (c.h ? '@'+encodeURIComponent(c.h) : 'channel/'+c.id);
+  const url = base + (long ? '/videos?view=0&sort=p' : '/shorts');
+  const ini = esc((c.t.trim()[0]||'?').toUpperCase());
+  const oxW = Math.max(4, Math.round(Math.log10(c.ox+1)/maxOx[st.fmt]*100));
+  const vids = c.vids.slice(0,3).map(x=>vid(x,long)).join('') + '<div class="v ph"><div class="th"></div></div>'.repeat(Math.max(0,3-c.vids.length));
+  const tags = (c.seed?'<span class="tag">★ пример</span>':'') + (c.src==='radar'?'<span class="tag">Нашёл радар</span>':'');
+  return `<div class="ch">
+    ${tags?`<div class="tags">${tags}</div>`:''}
+    <a class="top" href="${url}" target="_blank" rel="noopener noreferrer">
+      <div class="av">${av?`<img src="${esc(av)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:ini}</div>
+      <div class="nm"><b>${esc(c.t)}</b><span>#${c.rank} · ${c.h?'@'+esc(c.h):''}</span></div>
+      <span class="go">Открыть ↗</span>
+    </a>
+    <div class="vids">${vids}</div>
+    <div class="m">
+      <div class="k o"><small>Аутлаер</small><strong>×${c.ox>=100?Math.round(c.ox):c.ox}</strong><div class="tr"><i style="width:${oxW}%"></i></div></div>
+      <div class="k t"><small>Топ</small><strong>${c.score}</strong><div class="tr"><i style="width:${Math.max(4,c.score)}%"></i></div></div>
+      <div class="k a"><small>Возраст</small><strong>${c.age!=null?c.age+' дн':'—'}</strong></div>
+    </div>
+    <div class="ft"><span><em>${fmt(c.v)}</em> просм.</span><span><em>${c.vpd?fmt(c.vpd):'—'}</em> в день</span><span><em>${fmt(c.s)}</em> подп.</span></div>
+    <div class="ft"><span><em>${fmt(c.w7)}</em> за 7 дней</span><span class="act"><button data-m="${c.ok?'no':'ok'}" data-c="${esc(c.id)}">${c.ok?'Не моя ниша':'✓ Моя ниша'}</button><button data-m="hide" data-c="${esc(c.id)}">Скрыть</button></span></div>
+  </div>`;
+}
+
+const ago = p => { const h=(Date.now()/1000-p)/3600; return h<1 ? Math.max(1,Math.round(h*60))+' мин' : h<48 ? Math.round(h)+' ч' : Math.round(h/24)+' дн'; };
+const day = p => new Date(p*1000).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+const word = (n,a,b,c) => n%10===1&&n%100!==11?a:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?b:c;
+const vurl = (id,f) => f==='long' ? 'https://www.youtube.com/watch?v='+id : 'https://www.youtube.com/shorts/'+id;
+
+function tcard(v){
+  const long = v.f==='long', x = v.x??v.vs, own = v.x!=null;
+  const b = box(v.id,long,v.t), av = ava(v.c,v.a);
+  let wave = '';
+  if (v.like) {
+    const o = v.like[0], n = new Set(v.like.map(l=>l.ct)).size;
+    wave = `<div class="wave">${v.first ? `Первый с такой темой. Повторили: ${n}` :
+      `Раньше был <a href="${vurl(o.id,o.f)}" target="_blank" rel="noopener noreferrer" title="${esc(o.t)}">${esc(o.ct)}</a>, ${day(o.p)}, ${fmt(o.v)}`}</div>`;
+  }
+  return `<div class="t">
+    <a class="${b.c}" data-t="${esc(v.t)}" href="${vurl(v.id,v.f)}" target="_blank" rel="noopener noreferrer" title="${esc(v.t)}">
+      ${b.i}
+      <span class="x${x<3?' lo':''}">×${x>=10?Math.round(x):x}${own?'':' к подп.'}</span><span class="ho">${ago(v.p)}</span><span class="vw">${fmt(v.v)}</span>
+    </a>
+    <h3>${esc(v.t)}</h3>
+    <a class="who" href="https://www.youtube.com/${v.ch?'@'+encodeURIComponent(v.ch):'channel/'+v.c}" target="_blank" rel="noopener noreferrer">${av?`<img src="${esc(av)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<b>${esc(v.ct)}</b></a>
+    <div class="nums"><em>${fmt(v.vph)}</em> в час · <em>${fmt(v.s)}</em> подп.${v.norm!=null?`<br>обычно у канала <em>${fmt(Math.round(v.norm))}</em>`:''}</div>
+    ${wave}
+  </div>`;
+}
+
+function trends(){
+  const lim = st.hrs, now = Date.now()/1000;
+  let B = V.filter(v => v.f===st.fmt && (now-v.p)/3600<=lim && (!st.q || (v.t+' '+v.ct+' '+v.ch+' '+v.an.join(' ')).toLowerCase().includes(st.q)));
+  if (st.topic==='an') B = B.filter(v=>v.an.length); else if (st.topic==='baby') B = B.filter(v=>v.baby); else if (st.topic==='like') B = B.filter(v=>v.like);
+  $('nOk').textContent = B.filter(v=>v.ok).length; $('nAll').textContent = B.length;
+  if (st.ok) B = B.filter(v=>v.ok);
+  const A = {};
+  B.forEach(v=>v.an.forEach(a=>(A[a]=A[a]||[]).push(v)));
+  if (st.animal && !A[st.animal]) st.animal='';
+  const med = L => { const s=L.map(v=>v.v).sort((a,b)=>a-b); return s[s.length>>1]; };
+  $('ani').innerHTML = Object.entries(A).filter(([,L])=>L.length>=2).sort((a,b)=>b[1].reduce((s,v)=>s+v.v,0)-a[1].reduce((s,v)=>s+v.v,0)).slice(0,16)
+    .map(([a,L])=>`<button data-a="${a}" class="${st.animal===a?'on':''}"><b>${a}</b>${L.length} ${word(L.length,'ролик','ролика','роликов')} · обычно ${fmt(med(L))} · лучший ${fmt(Math.max(...L.map(v=>v.v)))}</button>`).join('');
+  document.querySelectorAll('#ani button').forEach(b=>b.onclick=()=>{ st.animal = st.animal===b.dataset.a?'':b.dataset.a; st.lim=PAGE; render(); });
+  if (st.animal) B = B.filter(v=>v.an.includes(st.animal));
+  const k = st.tsort, val = v => k==='x' ? (v.x??-1) : (v[k]??-1);
+  B.sort((a,b)=>val(b)-val(a));
+  return B;
+}
+
+function render(){
+  for (const [id,k] of [['fmt','fmt'],['ok','ok'],['sort','sort'],['age','age'],['view','view'],['hrs','hrs'],['tsort','tsort'],['topic','topic']])
+    document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(st[k])));
+  const tr = st.view==='tr';
+  $('rowCh').hidden = tr; $('rowTr').hidden = !tr; $('legCh').hidden = tr; $('legTr').hidden = !tr; $('ani').hidden = !tr;
+  $('leg').hidden = false; $('teo').style.cssText = st.teo ? 'background:#fff;color:#000' : '';
+  let L, card1;
+  if (tr) { L = trends(); card1 = tcard; }
+  else {
+    const pass = c => (!st.age || (c.age!=null && c.age<=st.age)) && (!st.teo || (c.age<=30 && c.w7>=1e7)) &&
+      (!st.q || (c.t+' '+c.h+' '+c.vids.map(x=>x[1]).join(' ')).toLowerCase().includes(st.q));
+    const base = ALL[st.fmt].filter(pass);
+    $('nOk').textContent = base.filter(c=>c.ok).length;
+    $('nAll').textContent = base.length;
+    L = st.ok ? base.filter(c=>c.ok) : base;
+    const k = st.sort;
+    L = L.slice().sort((a,b)=> k==='age' ? (a.age??1e9)-(b.age??1e9) : (b[k]??-1)-(a[k]??-1));
+    card1 = card;
+  }
+  const n = L.length;
+  $('cnt').innerHTML = n + ' <span>' + (tr ? word(n,'ролик','ролика','роликов') : word(n,'канал','канала','каналов')) + '</span>';
+  const g = $('grid'); g.className = 'grid' + (tr?' tr':'') + (st.fmt==='long'?' long':'');
+  g.innerHTML = n ? L.slice(0,st.lim).map(card1).join('') : '<div class="empty">Ничего не найдено. Попробуй «Все» или убери фильтры.</div>';
+  $('more').hidden = n <= st.lim;
+}
+
+
+// --- отметки и фильтры хранятся на этом телефоне ---
+const mem = (k,v) => { try { if (v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k,JSON.stringify(v)); } catch { return null; } };
+let marks = mem('nf_marks') || {}, RAW = null, tag = '';
+const KEYS = ['fmt','view','ok','sort','age','hrs','tsort','topic'];
+function keep(){ mem('nf_ui', Object.fromEntries(KEYS.map(k=>[k,st[k]]))); }
+{ const s = mem('nf_ui'); if (s) for (const k of KEYS) if (k in s && [...document.querySelectorAll('#'+k+' button')].some(b=>b.dataset.v===String(s[k]))) st[k]=s[k]; }
+
+function apply(){
+  const hid = c => marks[c]==='hide', okf = (c,o) => marks[c] ? marks[c]==='ok' : o;
+  ALL = {}; for (const f in RAW.ALL) ALL[f] = RAW.ALL[f].filter(c=>!hid(c.id)).map(c=>({...c,ok:okf(c.id,c.ok)}));
+  V = RAW.V.filter(v=>!hid(v.c)).map(v=>({...v,ok:okf(v.c,v.ok)}));
+  for (const k in ALL) maxOx[k] = Math.log10(Math.max(1,...ALL[k].map(c=>c.ox))+1);
+  const n = Object.values(marks).filter(m=>m==='hide').length;
+  $('back').hidden = !n; $('back').textContent = 'Вернуть скрытые: '+n;
+  render();
+}
+$('grid').onclick = e => { const b = e.target.closest('button[data-m]'); if (!b) return; marks[b.dataset.c]=b.dataset.m; mem('nf_marks',marks); apply(); };
+$('back').onclick = () => { for (const k in marks) if (marks[k]==='hide') delete marks[k]; mem('nf_marks',marks); apply(); };
+$('teo').onclick = () => { st.teo = st.teo?0:1; st.lim=PAGE; render(); };
+
+function stamp(){
+  if (!META.feeds) return;
+  const h = (Date.now()/1000-META.feeds)/3600, u = $('upd');
+  u.textContent = (PACK ? 'Снимок от '+new Date(META.feeds*1000).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : 'Обновлено '+ago(META.feeds)+' назад');
+  u.classList.toggle('old', !PACK && h>4);
+}
+async function pull(){
+  try {
+    const r = await fetch('data.json',{cache:'no-cache'}); if (!r.ok) throw 0;
+    const d = await r.json(); if (tag===String(d.now)) return stamp();
+    tag = String(d.now); RAW = d; META = d.meta; PACK = d.thumbs || null; apply(); stamp();
+    if (PACK) await Promise.all(PACK.map(async p => { for (const [k,u] of await (await fetch(p)).json()) T[k]=u; render(); }));
+  } catch { if (!RAW) $('grid').innerHTML = '<div class="empty">Не загрузились данные. Проверь интернет и открой ещё раз.</div>'; else $('upd').textContent = 'Нет связи, показаны прошлые данные'; }
+}
+pull(); setInterval(stamp,60000); setInterval(()=>{ if(!document.hidden && !PACK) pull(); },600000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && !PACK) pull(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+name: Обновление
+on:
+  schedule:
+    - cron: "17 * * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  actions: write
+concurrency:
+  group: update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Взять накопленные данные
+        run: |
+          if git fetch --depth=1 origin state; then git show FETCH_HEAD:state.tar.gz | tar xz; fi
+      - name: Обновить
+        run: python -I build.py
+      - name: Сохранить накопленные данные
+        run: |
+          # ветка state всегда из одного коммита, поэтому репозиторий не растёт
+          tar czf /tmp/state.tar.gz data
+          d=$(mktemp -d); cp /tmp/state.tar.gz "$d/"; cd "$d"
+          git init -q -b state; git add .
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "данные"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" state
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: pages
+        uses: actions/deploy-pages@v5
+      - name: Не давать GitHub отключить расписание через 60 дней
+        run: |
+          curl -sf -X PUT -H "Authorization: Bearer ${{ github.token }}" "https://api.github.com/repos/${{ github.repository }}/actions/workflows/update.yml/enable"
