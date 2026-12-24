@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      all:
+        description: Обновить всё, вместе с радаром и подписчиками
+        type: boolean
+        default: true
 permissions:
   contents: write
   pages: write
@@ -29,7 +34,7 @@ jobs:
         run: |
           if git fetch --depth=1 origin state; then git show FETCH_HEAD:state.tar.gz | tar xz; fi
       - name: Обновить
-        run: python -I build.py
+        run: python -I build.py ${{ inputs.all && '--all' || '' }}
       - name: Сохранить накопленные данные
         run: |
           # ветка state всегда из одного коммита, поэтому репозиторий не растёт

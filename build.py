@@ -1,6 +1,7 @@
 """Сборка телефонной версии: обновляет данные движком и пишет site/data.json. Ключи не нужны.
 
     python -I build.py            обновить то, что устарело, и собрать
+    python -I build.py --all      ещё и радар с подписчиками, не дожидаясь срока
     python -I build.py --no-net   собрать из того, что есть
 """
 import json
@@ -126,7 +127,7 @@ def main():
             print(n)
         e.run("feeds")                    # ролики при каждом запуске: «auto» раз в час пропускал бы запуск, пришедший на минуту раньше
         err = e.STATUS["error"]
-        e.run("auto")
+        e.run("all" if "--all" in sys.argv else "auto")
         err = err or e.STATUS["error"]
     s = e.snapshot()
     s["meta"]["error"] = err
